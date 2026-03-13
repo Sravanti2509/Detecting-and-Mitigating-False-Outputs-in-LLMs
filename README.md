@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # HalluciGuard — LLM Hallucination Detection System
 
 > An in-depth technical reference covering architecture, algorithms, data flow, API contracts, and installation on macOS and Windows.
@@ -1254,3 +1255,6 @@ Navigate to **http://localhost:5000** in your browser.
 - **Backend**: Python, Flask, Flask-CORS
 - **Analysis**: Custom NLP pipeline (no heavy ML dependencies)
 - **LLM Integration**: OpenAI API (optional)
+=======
+# Detecting-and-Mitigating-False-Outputs-in-LLMs
+>>>>>>> d1947dbcec12827ca3572dbda0921f17e3f600fc
