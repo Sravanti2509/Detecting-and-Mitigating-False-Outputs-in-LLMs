@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HalluciGuard — LLM Hallucination Detector</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- ═══════════════ HEADER ═══════════════ -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 40 40" fill="none">
+                        <circle cx="20" cy="20" r="18" stroke="url(#grad1)" stroke-width="2.5"/>
+                        <path d="M14 20 L18 24 L26 16" stroke="url(#grad1)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M12 12 L28 28" stroke="#ff4757" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+                        <defs>
+                            <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#6366f1"/>
+                                <stop offset="100%" style="stop-color:#a78bfa"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>HalluciGuard</h1>
+                    <span class="logo-subtitle">LLM Hallucination Detection System</span>
+                </div>
+            </div>
+        </div>
+        <div class="header-right">
+            <button class="btn btn-ghost" id="btnHistory" title="View History">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>History</span>
+            </button>
+            <button class="btn btn-ghost" id="btnCompare" title="Compare Responses">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span>Compare</span>
+            </button>
+            <button class="btn btn-ghost" id="btnSettings" title="Settings">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+                <span>Settings</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ═══════════════ HERO SECTION ═══════════════ -->
+    <section class="hero" id="heroSection">
+        <div class="hero-content">
+            <h2 class="hero-title">Stop <span class="gradient-text">Hallucinations</span> in LLM Responses</h2>
+            <p class="hero-description">
+                AI language models can generate convincing but fabricated information. 
+                HalluciGuard analyzes LLM responses through <strong>5 independent verification checks</strong>
+                to detect hallucinations, factual errors, logical inconsistencies, and more.
+            </p>
+            <div class="hero-pipeline">
+                <div class="pipeline-step">
+                    <div class="step-icon">📝</div>
+                    <div class="step-label">Input Prompt</div>
+                </div>
+                <div class="pipeline-arrow">→</div>
+                <div class="pipeline-step">
+                    <div class="step-icon">🤖</div>
+                    <div class="step-label">LLM Response</div>
+                </div>
+                <div class="pipeline-arrow">→</div>
+                <div class="pipeline-step">
+                    <div class="step-icon">🔬</div>
+                    <div class="step-label">5-Point Analysis</div>
+                </div>
+                <div class="pipeline-arrow">→</div>
+                <div class="pipeline-step">
+                    <div class="step-icon">📊</div>
+                    <div class="step-label">Reliability Report</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════ MAIN CONTENT ═══════════════ -->
+    <main class="main-content">
+
+        <!-- ── Input Section ── -->
+        <section class="input-section card" id="inputSection">
+            <div class="card-header">
+                <h3>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    Analyze LLM Response
+                </h3>
+                <div class="input-mode-toggle">
+                    <button class="mode-btn active" data-mode="manual" id="modeManual">Manual Response</button>
+                    <button class="mode-btn" data-mode="api" id="modeApi">Use LLM API</button>
+                </div>
+            </div>
+
+            <div class="input-body">
+                <div class="input-group">
+                    <label for="promptInput">Your Prompt / Query</label>
+                    <textarea id="promptInput" placeholder="Enter the prompt you sent to the LLM..." rows="3"></textarea>
+                </div>
+
+                <div class="input-group" id="responseInputGroup">
+                    <label for="responseInput">LLM Response</label>
+                    <textarea id="responseInput" placeholder="Paste the LLM's response here for analysis..." rows="6"></textarea>
+                </div>
+
+                <div class="input-group hidden" id="apiKeyGroup">
+                    <label for="apiKeyInput">OpenAI API Key</label>
+                    <div class="api-key-wrapper">
+                        <input type="password" id="apiKeyInput" placeholder="sk-...">
+                        <select id="modelSelect">
+                            <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                            <option value="gpt-4">GPT-4</option>
+                            <option value="gpt-4-turbo">GPT-4 Turbo</option>
+                        </select>
+                    </div>
+                    <p class="input-hint">Your API key is sent directly to OpenAI and never stored.</p>
+                </div>
+
+                <div class="input-actions">
+                    <button class="btn btn-primary btn-lg" id="btnAnalyze">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        Analyze for Hallucinations
+                    </button>
+                    <button class="btn btn-ghost" id="btnClear">Clear</button>
+                    <button class="btn btn-ghost" id="btnDemo">Load Demo</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Loading State ── -->
+        <section class="loading-section hidden" id="loadingSection">
+            <div class="loading-content">
+                <div class="loading-spinner">
+                    <div class="spinner-ring"></div>
+                    <div class="spinner-ring"></div>
+                    <div class="spinner-ring"></div>
+                </div>
+                <h3>Analyzing Response...</h3>
+                <div class="loading-steps">
+                    <div class="loading-step active" data-step="preprocess">Preprocessing text...</div>
+                    <div class="loading-step" data-step="features">Extracting features...</div>
+                    <div class="loading-step" data-step="context">Checking context consistency...</div>
+                    <div class="loading-step" data-step="factual">Verifying factual claims...</div>
+                    <div class="loading-step" data-step="logical">Analyzing logical consistency...</div>
+                    <div class="loading-step" data-step="score">Computing hallucination score...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Results Section ── -->
+        <section class="results-section hidden" id="resultsSection">
+            <!-- Score Dashboard -->
+            <div class="score-dashboard">
+                <div class="main-scores">
+                    <div class="score-card reliability-card" id="reliabilityCard">
+                        <div class="score-ring-container">
+                            <svg class="score-ring" viewBox="0 0 120 120">
+                                <circle class="ring-bg" cx="60" cy="60" r="52"/>
+                                <circle class="ring-progress" cx="60" cy="60" r="52" id="reliabilityRing"/>
+                            </svg>
+                            <div class="score-value" id="reliabilityScore">0%</div>
+                        </div>
+                        <div class="score-label">Reliability Score</div>
+                        <div class="score-desc">Overall trustworthiness</div>
+                    </div>
+
+                    <div class="score-card hallucination-card" id="hallucinationCard">
+                        <div class="score-ring-container">
+                            <svg class="score-ring" viewBox="0 0 120 120">
+                                <circle class="ring-bg" cx="60" cy="60" r="52"/>
+                                <circle class="ring-progress hallucination-ring" cx="60" cy="60" r="52" id="hallucinationRing"/>
+                            </svg>
+                            <div class="score-value" id="hallucinationScore">0%</div>
+                        </div>
+                        <div class="score-label">Hallucination Risk</div>
+                        <div class="score-desc">Likelihood of fabrication</div>
+                    </div>
+
+                    <div class="score-card confidence-card" id="confidenceCard">
+                        <div class="score-ring-container">
+                            <svg class="score-ring" viewBox="0 0 120 120">
+                                <circle class="ring-bg" cx="60" cy="60" r="52"/>
+                                <circle class="ring-progress confidence-ring" cx="60" cy="60" r="52" id="confidenceRing"/>
+                            </svg>
+                            <div class="score-value" id="confidenceScore">0%</div>
+                        </div>
+                        <div class="score-label">Confidence Score</div>
+                        <div class="score-desc">Language certainty level</div>
+                    </div>
+                </div>
+
+                <div class="severity-banner" id="severityBanner">
+                    <div class="severity-icon" id="severityIcon">●</div>
+                    <div class="severity-text">
+                        <div class="severity-level" id="severityLevel">LOW</div>
+                        <div class="severity-summary" id="severitySummary"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Breakdown -->
+            <div class="analysis-grid">
+                <!-- Context Consistency -->
+                <div class="analysis-card" id="contextCard">
+                    <div class="analysis-header">
+                        <div class="analysis-icon context-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        </div>
+                        <div>
+                            <h4>Context Consistency</h4>
+                            <p>Does the response match the prompt?</p>
+                        </div>
+                        <div class="analysis-score" id="contextScore">0%</div>
+                    </div>
+                    <div class="analysis-bar">
+                        <div class="bar-fill" id="contextBar"></div>
+                    </div>
+                    <div class="analysis-details" id="contextDetails"></div>
+                    <button class="btn-how-it-works" data-target="contextMethodology">How it works internally <span class="arrow-icon">▸</span></button>
+                    <div class="methodology-panel" id="contextMethodology">
+                        <div class="methodology-techniques">
+                            <div class="technique-item">
+                                <div class="technique-icon">🔤</div>
+                                <div class="technique-info">
+                                    <strong>Topic Relevance</strong>
+                                    <span>Filters 45+ stop words, computes word overlap ratio between prompt and response content words</span>
+                                </div>
+                            </div>
+                            <div class="technique-item">
+                                <div class="technique-icon">🔑</div>
+                                <div class="technique-info">
+                                    <strong>Keyword Coverage</strong>
+                                    <span>Extracts top-10 keywords by frequency from prompt, measures how many appear in response</span>
+                                </div>
+                            </div>
+                            <div class="technique-item">
+                                <div class="technique-icon">📐</div>
+                                <div class="technique-info">
+                                    <strong>Semantic Similarity</strong>
+                                    <span>TF-IDF cosine similarity using word frequency vectors — measures how semantically close the response is to the prompt</span>
+                                </div>
+                            </div>
+                            <div class="technique-item">
+                                <div class="technique-icon">🎯</div>
+                                <div class="technique-info">
+                                    <strong>Scope Adherence</strong>
+                                    <span>Calculates (relevant_words / total_response_words) × 3, capped at 1.0 — detects off-topic content</span>
+                                </div>
+                            </div>
+                            <div class="technique-item">
+                                <div class="technique-icon">🏷️</div>
+                                <div class="technique-info">
+                                    <strong>Entity Alignment</strong>
+                                    <span>Regex-extracts named entities (capitalized multi-word phrases) from prompt, checks presence in response</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="methodology-formula">Score = average of all 5 sub-scores</div>
+                    </div>
+                </div>
+
+                <!-- Factual Verification -->
+                <div class="analysis-card" id="factualCard">
+                    <div class="analysis-header">
+                        <div class="analysis-icon factual-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                        </div>
+                        <div>
+                            <h4>Factual Verification</h4>
+                            <p>Are the claims accurate?</p>
+                        </div>
+                        <div class="analysis-score" id="factualScore">0%</div>
+                    </div>
+                    <div class="analysis-bar">
+                        <div class="bar-fill" id="factualBar"></div>
+                    </div>
+                    <div class="analysis-details" id="factualDetails"></div>
+                    <button class="btn-how-it-works" data-target="factualMethodology">How it works internally <span class="arrow-icon">▸</span></button>
+                    <div class="methodology-panel" id="factualMethodology">
+                        <div class="methodology-techniques">
+                            <div class="technique-item">
+                                <div class="technique-icon">🔍</div>
+                                <div class="technique-info">
+                                    <strong>Claim Extraction</strong>
+                                    <span>Regex patterns identify percentages, years, monetary values, large numbers, magnitudes, attributions, historical claims, and superlatives</span>
+                                </div>
+                            </div>
+                            <div class="technique-item">
+                                <div class="technique-icon">📊</div>
+                                <div class="technique-info">
+                                    <strong>Statistical Validation</strong>
+                                    <span>Checks percentages (0-100% range), future years (&gt;2025), excessive precision, and impossible values</span>
+                                </div>
+                            </div>
+                            <div class="technique-item">
+                                <div class="technique-icon">📚</div>
+                                <div class="technique-info">
+                                    <strong>Known Facts Database</strong>
+                                    <span>Cross-references against 14 verified scientific facts (speed of light, Earth's age, pi, etc.) with tolerance ranges</span>
+                                </div>
+                            </div>
+                            <div class="technique-item">
+                                <div class="technique-icon">🌐</div>
+                                <div class="technique-info">
+                                    <strong>Wikipedia Cross-Reference</strong>
+                                    <span>REST API + Search API lookups for named entities, validates years and historical claims against Wikipedia extracts</span>
+                                </div>
+                            </div>
+                            <div class="technique-item">
+                                <div class="technique-icon">⚠️</div>
+                                <div class="technique-info">
+                                    <strong>Attribution Analysis</strong>
+                                    <span>Detects vague sourcing ("studies show", "experts say") and flags claims lacking specific citations as unverifiable</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="methodology-formula">Score = 1.0 - (suspicious × 0.6) - (unverifiable × 0.2) + (verified × 0.1)</div>
+                    </div>
+                </div>
+
+                <!-- Logical Consistency -->
+                <div class="analysis-card" id="logicalCard">
+                    <div class="analysis-header">
+                        <div class="analysis-icon logical-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        </div>
+                        <div>
+                            <h4>Logical Consistency</h4>
+                            <p>Is the logic sound?</p>
+                        </div>
+                        <div class="analysis-score" id="logicalScore">0%</div>
+                    </div>
+                    <div class="analysis-bar">
+                        <div class="bar-fill" id="logicalBar"></div>
+                    </div>
+                    <div class="analysis-details" id="logicalDetails"></div>
+                    <button class="btn-how-it-works" data-target="logicalMethodology">How it works internally <span class="arrow-icon">▸</span></button>
+                    <div class="methodology-panel" id="logicalMethodology">
+                        <div class="methodology-techniques">
+                            <div class="technique-item">
+                                <div class="technique-icon">⚔️</div>
+                                <div class="technique-info">
+                                    <strong>Contradiction Detection</strong>
+                                    <span>Scans 22 antonym pairs (increase/decrease, true/false, always/never, etc.) and flags when opposing terms share 2+ context words</span>
+                                </div>
+                            </div>
+                            <div class="technique-item">
+                                <div class="technique-icon">🚫</div>
+                                <div class="technique-info">
+                                    <strong>Negation Tracking</strong>
+                                    <span>Per-topic tracking of affirmed vs. negated statements — flags when the same topic is both asserted and denied</span>
+                                </div>
+                            </div>
+                            <div class="technique-item">
+                                <div class="technique-icon">🔢</div>
+                                <div class="technique-info">
+                                    <strong>Numerical Consistency</strong>
+                                    <span>Extracts numbers per keyword context, flags when different values appear for the same topic (&gt;50% relative difference)</span>
+                                </div>
+                            </div>
+                            <div class="technique-item">
+                                <div class="technique-icon">⏱️</div>
+                                <div class="technique-info">
+                                    <strong>Temporal Consistency</strong>
+                                    <span>Extracts years and detects tense (past/present/future), flags when later year uses past tense while earlier year uses future</span>
+                                </div>
+                            </div>
+                            <div class="technique-item">
+                                <div class="technique-icon">🔗</div>
+                                <div class="technique-info">
+                                    <strong>Causal Logic</strong>
+                                    <span>Identifies 12 causal markers (because, therefore, due to, etc.) and checks reasoning has sufficient supporting content</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="methodology-formula">Score = average of 5 sub-scores, each penalized -0.1 to -0.2 per issue found</div>
+                    </div>
+                </div>
+
+                <!-- Repetition Detection -->
+                <div class="analysis-card" id="repetitionCard">
+                    <div class="analysis-header">
+                        <div class="analysis-icon repetition-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                        </div>
+                        <div>
+                            <h4>Repetition Analysis</h4>
+                            <p>Is there redundancy?</p>
+                        </div>
+                        <div class="analysis-score" id="repetitionScore">0%</div>
+                    </div>
+                    <div class="analysis-bar">
+                        <div class="bar-fill" id="repetitionBar"></div>
+                    </div>
+                    <div class="analysis-details" id="repetitionDetails"></div>
+                    <button class="btn-how-it-works" data-target="repetitionMethodology">How it works internally <span class="arrow-icon">▸</span></button>
+                    <div class="methodology-panel" id="repetitionMethodology">
+                        <div class="methodology-techniques">
+                            <div class="technique-item">
+                                <div class="technique-icon">📊</div>
+                                <div class="technique-info">
+                                    <strong>N-gram Analysis (n=3-6)</strong>
+                                    <span>Tokenizes response into overlapping n-grams, counts frequency — flags any n-gram appearing more than 2 times</span>
+                                </div>
+                            </div>
+                            <div class="technique-item">
+                                <div class="technique-icon">📝</div>
+                                <div class="technique-info">
+                                    <strong>Sentence Similarity</strong>
+                                    <span>Cosine similarity (TF vectors) between all sentence pairs — &gt;85% = near-duplicate, 70-85% = similar</span>
+                                </div>
+                            </div>
+                            <div class="technique-item">
+                                <div class="technique-icon">🔁</div>
+                                <div class="technique-info">
+                                    <strong>Phrase Repetition</strong>
+                                    <span>Builds all 3-7 word phrases, tracks any phrase used 3+ times as heavily repeated content</span>
+                                </div>
+                            </div>
+                            <div class="technique-item">
+                                <div class="technique-icon">🏗️</div>
+                                <div class="technique-info">
+                                    <strong>Structural Repetition</strong>
+                                    <span>Tracks first 3 words of each sentence — flags when the same opening pattern appears &gt;2 times ("The X is...")</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="methodology-formula">Score = average of 4 sub-scores, each penalized -0.1 per excessive repetition</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Response Breakdown — Sentence-Level Highlighting -->
+            <div class="response-breakdown card" id="responseBreakdown">
+                <div class="card-header">
+                    <h3>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        Response Breakdown
+                    </h3>
+                    <div class="breakdown-legend">
+                        <span class="legend-item"><span class="legend-dot legend-clean"></span> Verified</span>
+                        <span class="legend-item"><span class="legend-dot legend-warning"></span> Suspicious</span>
+                        <span class="legend-item"><span class="legend-dot legend-danger"></span> Hallucination</span>
+                    </div>
+                </div>
+                <div class="breakdown-stats" id="breakdownStats"></div>
+                <div class="annotated-response" id="annotatedResponse"></div>
+            </div>
+
+            <!-- Issues List -->
+            <div class="issues-section card" id="issuesSection">
+                <div class="card-header">
+                    <h3>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        Detected Issues
+                        <span class="issue-count" id="issueCount">0</span>
+                    </h3>
+                </div>
+                <div class="issues-list" id="issuesList"></div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="recommendations-section card" id="recommendationsSection">
+                <div class="card-header">
+                    <h3>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                        Recommendations
+                    </h3>
+                </div>
+                <div class="recommendations-list" id="recommendationsList"></div>
+            </div>
+
+            <!-- Fix Hallucinations Section -->
+            <div class="fix-section card hidden" id="fixSection">
+                <div class="card-header">
+                    <h3>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                        Corrected Response
+                    </h3>
+                    <div class="fix-actions-header">
+                        <button class="btn btn-sm btn-ghost" id="btnToggleSteps" title="Show/hide fix steps">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                            How It Fixed
+                        </button>
+                        <button class="btn btn-sm btn-ghost" id="btnCopyCorrected" title="Copy corrected text">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                            Copy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Fix Methodology Overview -->
+                <div class="fix-methodology" id="fixMethodology">
+                    <div class="methodology-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        Fix Pipeline Transparency
+                    </div>
+                    <div class="methodology-steps-overview">
+                        <div class="method-step-overview">
+                            <div class="method-step-num">1</div>
+                            <div class="method-step-info">
+                                <strong>Detect</strong>
+                                <span>Each sentence is analyzed for factual, logical, and consistency issues</span>
+                            </div>
+                        </div>
+                        <div class="method-step-connector"></div>
+                        <div class="method-step-overview">
+                            <div class="method-step-num">2</div>
+                            <div class="method-step-info">
+                                <strong>Classify</strong>
+                                <span>Issues are matched against known patterns (stats, dates, logic, attribution)</span>
+                            </div>
+                        </div>
+                        <div class="method-step-connector"></div>
+                        <div class="method-step-overview">
+                            <div class="method-step-num">3</div>
+                            <div class="method-step-info">
+                                <strong>Fix</strong>
+                                <span>Pattern-based auto-correction, knowledge-base lookup, or LLM rewrite</span>
+                            </div>
+                        </div>
+                        <div class="method-step-connector"></div>
+                        <div class="method-step-overview">
+                            <div class="method-step-num">4</div>
+                            <div class="method-step-info">
+                                <strong>Verify</strong>
+                                <span>Corrected text assembled; removed fabrications, softened unsourced claims</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fix-stats" id="fixStats"></div>
+                <div class="fix-diff" id="fixDiff"></div>
+                <div class="corrected-full-text" id="correctedFullText"></div>
+            </div>
+
+            <!-- Features & Metadata -->
+            <div class="metadata-section card" id="metadataSection">
+                <div class="card-header">
+                    <h3>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                        Analysis Metadata
+                    </h3>
+                    <button class="btn btn-sm btn-ghost" id="btnToggleMetadata">Show Details</button>
+                </div>
+                <div class="metadata-content hidden" id="metadataContent"></div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="result-actions">
+                <button class="btn btn-primary" id="btnNewAnalysis">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    New Analysis
+                </button>
+                <button class="btn btn-fix" id="btnFixHallucinations">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                    Fix Hallucinations
+                </button>
+                <button class="btn btn-secondary" id="btnDownloadReport">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Download Report
+                </button>
+            </div>
+        </section>
+
+        <!-- ── How It Works Section ── -->
+        <section class="how-it-works" id="howItWorks">
+            <h2>How HalluciGuard Fights LLM Hallucinations</h2>
+            <p class="section-desc">Our 5-layer verification pipeline catches fabricated information that other tools miss.</p>
+
+            <div class="method-grid">
+                <div class="method-card">
+                    <div class="method-number">01</div>
+                    <h4>Context Consistency</h4>
+                    <p>Compares the LLM response against your original prompt using keyword overlap, semantic similarity, entity alignment, and scope analysis. Catches when the AI goes off-topic or answers a different question than asked.</p>
+                    <div class="method-catches">
+                        <span class="catch-tag">Off-topic responses</span>
+                        <span class="catch-tag">Scope drift</span>
+                        <span class="catch-tag">Missing entities</span>
+                    </div>
+                </div>
+                <div class="method-card">
+                    <div class="method-number">02</div>
+                    <h4>Factual Verification</h4>
+                    <p>Identifies factual claims (dates, percentages, statistics, attributions) and checks them for plausibility. Flags vague attributions, impossible values, future dates stated as fact, and suspicious specificity.</p>
+                    <div class="method-catches">
+                        <span class="catch-tag">Fake statistics</span>
+                        <span class="catch-tag">Vague sources</span>
+                        <span class="catch-tag">Impossible values</span>
+                    </div>
+                </div>
+                <div class="method-card">
+                    <div class="method-number">03</div>
+                    <h4>Logical Analysis</h4>
+                    <p>Detects internal contradictions using antonym analysis, negation tracking, numerical consistency checks, temporal logic validation, and causal reasoning assessment. Catches self-contradictory responses.</p>
+                    <div class="method-catches">
+                        <span class="catch-tag">Contradictions</span>
+                        <span class="catch-tag">Timeline errors</span>
+                        <span class="catch-tag">Weak reasoning</span>
+                    </div>
+                </div>
+                <div class="method-card">
+                    <div class="method-number">04</div>
+                    <h4>Repetition Detection</h4>
+                    <p>Identifies unnecessary repetition through n-gram analysis, sentence similarity comparison, phrase frequency counting, and structural pattern recognition. A hallmark of LLM "padding" behavior.</p>
+                    <div class="method-catches">
+                        <span class="catch-tag">Repeated phrases</span>
+                        <span class="catch-tag">Redundant sentences</span>
+                        <span class="catch-tag">Padding content</span>
+                    </div>
+                </div>
+                <div class="method-card">
+                    <div class="method-number">05</div>
+                    <h4>Confidence Scoring</h4>
+                    <p>Analyzes linguistic markers of certainty and uncertainty — hedge words, vague language, specificity levels, and response completeness — to determine how confident the LLM actually is in its own answer.</p>
+                    <div class="method-catches">
+                        <span class="catch-tag">Overconfidence</span>
+                        <span class="catch-tag">Hedge words</span>
+                        <span class="catch-tag">Vague language</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ═══════════════ HISTORY PANEL ═══════════════ -->
+    <div class="side-panel" id="historyPanel">
+        <div class="panel-header">
+            <h3>Analysis History</h3>
+            <div class="panel-actions">
+                <button class="btn btn-sm btn-ghost" id="btnClearHistory">Clear All</button>
+                <button class="btn btn-sm btn-ghost panel-close" id="btnCloseHistory">✕</button>
+            </div>
+        </div>
+        <div class="panel-body" id="historyList">
+            <div class="empty-state">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <p>No analysis history yet</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ COMPARE MODAL ═══════════════ -->
+    <div class="modal-overlay hidden" id="compareModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Compare LLM Responses</h3>
+                <button class="btn btn-sm btn-ghost modal-close" id="btnCloseCompare">✕</button>
+            </div>
+            <div class="modal-body">
+                <!-- Mode tabs -->
+                <div class="compare-mode-toggle">
+                    <button class="mode-btn active" id="compareManualMode">Manual Responses</button>
+                    <button class="mode-btn" id="compareAutoMode">Auto Multi-Model</button>
+                </div>
+
+                <!-- Manual comparison -->
+                <div id="compareManualSection">
+                    <div class="input-group">
+                        <label for="comparePrompt">Prompt</label>
+                        <textarea id="comparePrompt" rows="2" placeholder="Enter the prompt..."></textarea>
+                    </div>
+                    <div id="compareResponses">
+                        <div class="compare-response-group">
+                            <label>Response #1</label>
+                            <textarea class="compare-response" rows="4" placeholder="Paste first LLM response..."></textarea>
+                        </div>
+                        <div class="compare-response-group">
+                            <label>Response #2</label>
+                            <textarea class="compare-response" rows="4" placeholder="Paste second LLM response..."></textarea>
+                        </div>
+                    </div>
+                    <button class="btn btn-ghost btn-sm" id="btnAddResponse">+ Add Another Response</button>
+                    <div class="modal-actions">
+                        <button class="btn btn-primary" id="btnRunCompare">Compare Responses</button>
+                    </div>
+                </div>
+
+                <!-- Auto multi-model comparison -->
+                <div id="compareAutoSection" class="hidden">
+                    <div class="input-group">
+                        <label for="autoComparePrompt">Prompt</label>
+                        <textarea id="autoComparePrompt" rows="2" placeholder="Enter the prompt to send to all models..."></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label for="autoCompareApiKey">OpenAI API Key</label>
+                        <input type="password" id="autoCompareApiKey" placeholder="sk-...">
+                    </div>
+                    <div class="input-group">
+                        <label>Select Models to Compare</label>
+                        <div class="model-checkboxes" id="modelCheckboxes">
+                            <label class="checkbox-label"><input type="checkbox" value="gpt-3.5-turbo" checked> GPT-3.5 Turbo</label>
+                            <label class="checkbox-label"><input type="checkbox" value="gpt-4"> GPT-4</label>
+                            <label class="checkbox-label"><input type="checkbox" value="gpt-4-turbo"> GPT-4 Turbo</label>
+                            <label class="checkbox-label"><input type="checkbox" value="gpt-4o"> GPT-4o</label>
+                            <label class="checkbox-label"><input type="checkbox" value="gpt-4o-mini" checked> GPT-4o Mini</label>
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn btn-primary" id="btnRunAutoCompare">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg>
+                            Run Multi-Model Comparison
+                        </button>
+                    </div>
+                </div>
+
+                <div class="compare-results hidden" id="compareResults"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ SETTINGS MODAL ═══════════════ -->
+    <div class="modal-overlay hidden" id="settingsModal">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h3>Settings</h3>
+                <button class="btn btn-sm btn-ghost modal-close" id="btnCloseSettings">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label for="settingsApiKey">Default OpenAI API Key</label>
+                    <input type="password" id="settingsApiKey" placeholder="sk-...">
+                    <p class="input-hint">Stored locally in your browser only.</p>
+                </div>
+                <div class="input-group">
+                    <label for="settingsModel">Default Model</label>
+                    <select id="settingsModel">
+                        <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                        <option value="gpt-4">GPT-4</option>
+                        <option value="gpt-4-turbo">GPT-4 Turbo</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="settingsServer">Server URL</label>
+                    <input type="text" id="settingsServer" value="http://localhost:5000">
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-primary" id="btnSaveSettings">Save Settings</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════ TOAST NOTIFICATIONS ═══════════════ -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ═══════════════ FOOTER ═══════════════ -->
+    <footer class="footer">
+        <p>HalluciGuard — Detecting and preventing LLM hallucinations through multi-layer analysis</p>
+        <p class="footer-sub">Context Consistency · Factual Verification · Logical Analysis · Repetition Detection · Confidence Scoring</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
